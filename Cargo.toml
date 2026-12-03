@@ -6,6 +6,8 @@ rust-version = "1.99"
 description = "A Laravel Rust package for the Cutt.ly link shortening API."
 license = "MIT"
 repository = "https://github.com/toneflix/cuttly-laravel-rs"
+readme = "README.md"
+exclude = [".github"]
 keywords = ["laravel", "cuttly", "url-shortener", "links"]
 categories = ["api-bindings", "web-programming"]
 
