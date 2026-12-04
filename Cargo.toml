@@ -1,6 +1,6 @@
 [package]
 name = "cuttly-laravel"
-version = "1.0.0"
+version = "2.0.0"
 edition = "2024"
 rust-version = "1.99"
 description = "A Laravel Rust package for the Cutt.ly link shortening API."
