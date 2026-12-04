@@ -5,7 +5,7 @@ A [Laravel Rust](https://laravel.com/rust) package for the [Cutt.ly](https://cut
 ## Requirements
 
 - Rust 1.99 or newer
-- `laravel-rust` 0.1
+- `laravel-rust` 0.2
 
 ## Installation
 
