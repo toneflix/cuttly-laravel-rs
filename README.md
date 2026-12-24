@@ -84,6 +84,12 @@ cargo test
 
 The tests fake Cutt.ly with `laravel::http::client::fake()`, so they don't need API keys or network access.
 
+The tests in `tests/live.rs` call the real API and are ignored by default. To run them, set both keys and space the tests out to stay within Cutt.ly's rate limit:
+
+```shell
+CUTTLY_THROTTLE_SECONDS=61 cargo test --test live -- --ignored --test-threads=1
+```
+
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).
