@@ -3,7 +3,8 @@
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use cuttly::{Cuttly, Error};
+use cuttly::{Cuttly, CuttlyServiceProvider, Error};
+use laravel::testing::prelude::*;
 
 const LINK: &str = "https://facebook.com/marxemi";
 
@@ -11,8 +12,17 @@ fn env(key: &str) -> String {
     std::env::var(key).unwrap_or_default()
 }
 
-fn client() -> Cuttly {
-    Cuttly::new(env("CUTTLY_API_KEY"), env("CUTTLY_TEAM_API_KEY"))
+fn create() -> Application {
+    Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
+            ("CUTTLY_API_KEY", env("CUTTLY_API_KEY")),
+            ("CUTTLY_TEAM_API_KEY", env("CUTTLY_TEAM_API_KEY")),
+        ])
+        .with_providers(|providers| {
+            providers.add(CuttlyServiceProvider);
+        })
+        .create()
 }
 
 fn unique_name() -> String {
@@ -53,11 +63,11 @@ async fn run_live<T>(calls: impl AsyncFn() -> Result<T, Error>) -> T {
     result.unwrap()
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_regular_api_shortens_a_link() {
+async fn the_regular_api_shortens_a_link(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let link = run_live(async || {
-        let cuttly = client();
         let link = cuttly
             .regular()?
             .no_title()
@@ -74,11 +84,11 @@ async fn the_regular_api_shortens_a_link() {
     assert_eq!(link.full_link, LINK);
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_regular_api_shortens_a_link_with_minimal_options() {
+async fn the_regular_api_shortens_a_link_with_minimal_options(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let link = run_live(async || {
-        let cuttly = client();
         let link = cuttly.regular()?.shorten(LINK).await?;
         cuttly.regular()?.delete(&link.short_link).await?;
 
@@ -89,11 +99,11 @@ async fn the_regular_api_shortens_a_link_with_minimal_options() {
     assert_eq!(link.full_link, LINK);
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_regular_api_edits_a_link() {
+async fn the_regular_api_edits_a_link(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let edit = run_live(async || {
-        let cuttly = client();
         let name = unique_name();
         let link = cuttly
             .regular()?
@@ -120,11 +130,11 @@ async fn the_regular_api_edits_a_link() {
     assert_eq!(edit.status, 1);
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_regular_api_deletes_a_link() {
+async fn the_regular_api_deletes_a_link(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let delete = run_live(async || {
-        let cuttly = client();
         let link = cuttly
             .regular()?
             .no_title()
@@ -140,11 +150,11 @@ async fn the_regular_api_deletes_a_link() {
     assert_eq!(delete.status, 1);
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_regular_api_gets_stats() {
+async fn the_regular_api_gets_stats(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let (link, stats) = run_live(async || {
-        let cuttly = client();
         let link = cuttly
             .regular()?
             .no_title()
@@ -166,11 +176,11 @@ async fn the_regular_api_gets_stats() {
     assert_eq!(stats.short_link, link.short_link);
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_team_api_shortens_a_link() {
+async fn the_team_api_shortens_a_link(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let link = run_live(async || {
-        let cuttly = client();
         let link = cuttly
             .team()?
             .no_title()
@@ -187,11 +197,11 @@ async fn the_team_api_shortens_a_link() {
     assert_eq!(link.full_link, LINK);
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_team_api_edits_a_link() {
+async fn the_team_api_edits_a_link(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let edit = run_live(async || {
-        let cuttly = client();
         let name = unique_name();
         let link = cuttly
             .team()?
@@ -218,11 +228,11 @@ async fn the_team_api_edits_a_link() {
     assert_eq!(edit.status, 1);
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_team_api_deletes_a_link() {
+async fn the_team_api_deletes_a_link(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let delete = run_live(async || {
-        let cuttly = client();
         let link = cuttly
             .team()?
             .no_title()
@@ -238,11 +248,11 @@ async fn the_team_api_deletes_a_link() {
     assert_eq!(delete.status, 1);
 }
 
-#[laravel::test]
+#[laravel::test(app = create)]
 #[ignore = "calls the live Cutt.ly API"]
-async fn the_team_api_gets_stats() {
+async fn the_team_api_gets_stats(app: Application) {
+    let cuttly = app.resolve::<Cuttly>().await;
     let (link, stats) = run_live(async || {
-        let cuttly = client();
         let link = cuttly
             .team()?
             .no_title()
