@@ -1,5 +1,10 @@
 # Cuttly Laravel for Rust
 
+[![Run Tests](https://github.com/toneflix/cuttly-laravel-rs/actions/workflows/tests.yml/badge.svg)](https://github.com/toneflix/cuttly-laravel-rs/actions/workflows/tests.yml)
+![Crates.io Version](https://img.shields.io/crates/v/cuttly-laravel)
+![Crates.io Total Downloads](https://img.shields.io/crates/d/cuttly-laravel) 
+![Crates.io License](https://img.shields.io/crates/l/cuttly-laravel)
+
 A [Laravel Rust](https://laravel.com/rust) package for the [Cutt.ly](https://cutt.ly) link shortening API. It's the Rust port of [toneflix-code/cuttly-laravel](https://github.com/toneflix/cuttly-laravel), with the same Regular and Team APIs, options and error messages.
 
 ## Requirements
